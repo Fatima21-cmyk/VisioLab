@@ -38,8 +38,11 @@ function wlColor(nm) {
   return '#ee5555'
 }
 
-export default function BohrAtomLab() {
-  const [el,    setEl]    = useState('H')
+export default function BohrAtomLab({ initialElement } = {}) {
+  const validInitial = ELEMENTS.some(e => e.symbol === initialElement)
+    ? initialElement
+    : 'H'
+  const [el,    setEl]    = useState(validInitial)
   const [tick,  setTick]  = useState(0)
   const [excitedShell, setExcitedShell] = useState(null) // shell index electron is currently in (above ground)
   const [emissions, setEmissions] = useState([])

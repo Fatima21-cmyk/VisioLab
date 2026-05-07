@@ -1,16 +1,36 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useProgress } from '../hooks/useProgress'
+import { useSubjects } from '../hooks/useCurriculum'
 import Navbar from '../components/layout/Navbar'
-import { CURRICULUM } from '../data/ptb9th'
 
 export default function Dashboard() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { isCompleted } = useProgress(user?.id)
+  const { subjects, loading, error } = useSubjects()
 
-  const totalTopics   = CURRICULUM.reduce((a,s) => a + s.chapters.reduce((b,c) => b + c.topics.length, 0), 0)
-  const doneTopics    = CURRICULUM.reduce((a,s) => a + s.chapters.reduce((b,c) =>
+  if (loading) return (
+    <div style={{ minHeight:'100vh', background:'var(--bg)' }}>
+      <Navbar />
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:'4rem' }}>
+        <div style={{ color:'var(--muted)', fontSize:'0.9rem' }}>Loading curriculum…</div>
+      </div>
+    </div>
+  )
+  if (error || !subjects) return (
+    <div style={{ minHeight:'100vh', background:'var(--bg)' }}>
+      <Navbar />
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:'4rem' }}>
+        <div style={{ color:'#a03030', fontSize:'0.9rem' }}>
+          Could not load curriculum. {error?.message || 'Please refresh.'}
+        </div>
+      </div>
+    </div>
+  )
+
+  const totalTopics = subjects.reduce((a,s) => a + s.chapters.reduce((b,c) => b + c.topics.length, 0), 0)
+  const doneTopics  = subjects.reduce((a,s) => a + s.chapters.reduce((b,c) =>
     b + c.topics.filter(t => isCompleted(t.id)).length, 0), 0)
   const pct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0
 
@@ -60,13 +80,13 @@ export default function Dashboard() {
           textTransform:'uppercase', marginBottom:'1.25rem' }}>All Subjects</div>
 
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))', gap:'16px' }}>
-          {CURRICULUM.map(subject => {
+          {subjects.map(subject => {
             const totalT = subject.chapters.reduce((a,c) => a + c.topics.length, 0)
             const doneT  = subject.chapters.reduce((a,c) =>
               a + c.topics.filter(t => isCompleted(t.id)).length, 0)
             const subPct = totalT ? Math.round((doneT / totalT) * 100) : 0
             const animCount = subject.chapters.reduce((a,c) =>
-              a + c.topics.filter(t => t.hasAnim).length, 0)
+              a + c.topics.filter(t => t.animation).length, 0)
 
             return (
               <div key={subject.id} className="card"

@@ -1,15 +1,24 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useProgress } from '../hooks/useProgress'
+import { useChapter } from '../hooks/useCurriculum'
 import Navbar from '../components/layout/Navbar'
-import { getChapter } from '../data/ptb9th'
 
 export default function ChapterView() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
   const { isCompleted } = useProgress(user?.id)
-  const chapter = getChapter(id)
+  const { chapter, loading } = useChapter(id)
+
+  if (loading) return (
+    <div style={{ minHeight:'100vh', background:'var(--bg)' }}>
+      <Navbar />
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:'4rem' }}>
+        <div style={{ color:'var(--muted)', fontSize:'0.9rem' }}>Loading chapter…</div>
+      </div>
+    </div>
+  )
 
   if (!chapter) return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex',
@@ -88,7 +97,7 @@ export default function ChapterView() {
                     {topic.title}
                   </div>
                   <div style={{ display:'flex', gap:'8px' }}>
-                    {topic.hasAnim && (
+                    {topic.animation && (
                       <span style={{ fontSize:'10px', color:'#a03030', background:'rgba(160,48,48,0.08)',
                         border:'1px solid rgba(160,48,48,0.2)', padding:'2px 8px', borderRadius:'10px', fontWeight:600 }}>
                         🎬 Animated

@@ -109,7 +109,7 @@ export function StageBar({ stages, current }) {
   )
 }
 
-export function ControlBar({ onStart, onReset, running, extra }) {
+export function ControlBar({ onStart, onStop, onReset, running, extra }) {
   return (
     <div style={{ background:'#242220', borderBottom:'1px solid #3a3430', padding:'0.9rem 1.25rem',
       display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'8px' }}>
@@ -118,6 +118,10 @@ export function ControlBar({ onStart, onReset, running, extra }) {
         {onStart && (
           <button className="btn primary" onClick={onStart} disabled={running}
             style={{ fontSize:'0.8rem', padding:'6px 14px' }}>▶ Start</button>
+        )}
+        {onStop && (
+          <button className="btn" onClick={onStop} disabled={running === false}
+            style={{ fontSize:'0.8rem', padding:'6px 14px', color:'#e6a070', borderColor:'#7a4a30' }}>⏹ Stop</button>
         )}
         {onReset && (
           <button className="btn" onClick={onReset}

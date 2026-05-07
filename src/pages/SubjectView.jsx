@@ -1,15 +1,24 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useProgress } from '../hooks/useProgress'
+import { useSubject } from '../hooks/useCurriculum'
 import Navbar from '../components/layout/Navbar'
-import { getSubject } from '../data/ptb9th'
 
 export default function SubjectView() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
   const { isCompleted } = useProgress(user?.id)
-  const subject = getSubject(id)
+  const { subject, loading } = useSubject(id)
+
+  if (loading) return (
+    <div style={{ minHeight:'100vh', background:'var(--bg)' }}>
+      <Navbar />
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:'4rem' }}>
+        <div style={{ color:'var(--muted)', fontSize:'0.9rem' }}>Loading subject…</div>
+      </div>
+    </div>
+  )
 
   if (!subject) return (
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center',
@@ -59,7 +68,7 @@ export default function SubjectView() {
             const totalT = chapter.topics.length
             const doneT  = chapter.topics.filter(t => isCompleted(t.id)).length
             const pct    = totalT ? Math.round((doneT / totalT) * 100) : 0
-            const animT  = chapter.topics.filter(t => t.hasAnim).length
+            const animT  = chapter.topics.filter(t => t.animation).length
 
             return (
               <div key={chapter.id} className="card"
